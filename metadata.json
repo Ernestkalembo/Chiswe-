@@ -1,0 +1,6 @@
+{
+  "name": "Chiswe",
+  "description": "Modern Telegram-inspired Android messaging app with real-time chats, groups, channels, media sharing, and search powered by Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

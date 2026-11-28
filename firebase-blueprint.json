@@ -1,0 +1,126 @@
+{
+  "entities": {
+    "PrivateUserAccount": {
+      "title": "PrivateUserAccount",
+      "description": "Private user account preferences and email isolated to the owner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID." },
+        "email": { "type": "string", "description": "User email address (private PII)." },
+        "darkTheme": { "type": "boolean", "description": "User dark theme preference." },
+        "notificationsEnabled": { "type": "boolean", "description": "User notification toggle." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "darkTheme", "notificationsEnabled", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public discoverable user profile with handle, bio, and presence.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "displayName": { "type": "string", "description": "Display name shown in chats." },
+        "username": { "type": "string", "description": "Unique lowercase @handle without @ prefix." },
+        "bio": { "type": "string", "description": "Short user bio." },
+        "avatarColor": { "type": "integer", "description": "Avatar theme color index." },
+        "photoBase64": { "type": "string", "description": "Optional compressed profile avatar preview." },
+        "online": { "type": "boolean", "description": "Whether the user is currently active." },
+        "discoverable": { "type": "boolean", "description": "Whether the profile appears in global search." },
+        "lastSeenAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last activity." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "username", "bio", "avatarColor", "online", "discoverable", "createdAt", "updatedAt"]
+    },
+    "ChatRoom": {
+      "title": "ChatRoom",
+      "description": "Direct message, multi-member group, or broadcast channel.",
+      "type": "object",
+      "properties": {
+        "chatType": { "type": "string", "enum": ["DIRECT", "GROUP", "CHANNEL"] },
+        "title": { "type": "string" },
+        "handle": { "type": "string" },
+        "description": { "type": "string" },
+        "photoBase64": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "adminUids": { "type": "array" },
+        "pinnedByUids": { "type": "array" },
+        "mutedByUids": { "type": "array" },
+        "archivedByUids": { "type": "array" },
+        "typingUids": { "type": "array" },
+        "unreadCounts": { "type": "object" },
+        "publicChat": { "type": "boolean" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageSenderName": { "type": "string" },
+        "lastMessageType": { "type": "string", "enum": ["TEXT", "IMAGE", "VIDEO", "VOICE", "FILE", "SYSTEM"] },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "chatType", "title", "description", "ownerId", "memberUids", "adminUids",
+        "pinnedByUids", "mutedByUids", "archivedByUids", "typingUids", "unreadCounts",
+        "publicChat", "lastMessageText", "lastMessageSenderId", "lastMessageSenderName",
+        "lastMessageType", "createdAt", "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time message inside a chat room supporting replies, edits, forwarding, reactions, and media metadata.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "publicChat": { "type": "boolean" },
+        "messageType": { "type": "string", "enum": ["TEXT", "IMAGE", "VIDEO", "VOICE", "FILE"] },
+        "text": { "type": "string" },
+        "replyToMessageId": { "type": "string" },
+        "replyToSenderName": { "type": "string" },
+        "replyToPreview": { "type": "string" },
+        "forwardedFromName": { "type": "string" },
+        "mediaName": { "type": "string" },
+        "mediaMimeType": { "type": "string" },
+        "mediaSizeBytes": { "type": "integer" },
+        "mediaDurationMs": { "type": "integer" },
+        "mediaPreviewBase64": { "type": "string" },
+        "localUri": { "type": "string" },
+        "status": { "type": "string", "enum": ["SENT", "DELIVERED", "SEEN"] },
+        "deliveredToUids": { "type": "array" },
+        "seenByUids": { "type": "array" },
+        "reactions": { "type": "object" },
+        "edited": { "type": "boolean" },
+        "deleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "chatId", "senderId", "senderName", "memberUids", "publicChat",
+        "messageType", "text", "status", "deliveredToUids", "seenByUids",
+        "reactions", "edited", "deleted", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PrivateUserAccount" },
+      "description": "Owner-only account document storing private email and app preferences."
+    },
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Publicly searchable user profiles without PII."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatRoom" },
+      "description": "Direct messages, groups, and broadcast channels."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages belonging to a chat room."
+    }
+  }
+}
